@@ -49,6 +49,14 @@ Data sources provide real-time performance metrics for:
   - Category-filtered search (news, research papers, companies, etc.)
   - Full content retrieval with highlights, text, or summaries
 
+### SpecStream Web Search (optional)
+- **Purpose**: Live web search and page extraction for topic and competitor research
+- **Key Capabilities**:
+  - Fast web search with snippets and publish dates
+  - News search
+  - Competitor content lookups limited to chosen domains
+  - Full page text as markdown for any list of URLs
+
 ## Directory Structure
 
 ```
@@ -63,6 +71,7 @@ data_sources/
 │   ├── google_search_console.py
 │   ├── dataforseo.py
 │   ├── exa_search.py
+│   ├── specstream_search.py
 │   └── data_aggregator.py
 ├── utils/                 # Utility functions
 │   ├── auth.py           # Authentication helpers
@@ -124,6 +133,15 @@ pip install -r data_sources/requirements.txt
    EXA_API_KEY=your_api_key
    ```
 
+#### SpecStream Web Search (optional)
+1. Sign up at [SpecStream](https://specstream.ai/)
+2. Create an API key under "Agents and API keys"
+3. No extra install needed (it uses `requests`, which is already required)
+4. Add to `.env` file:
+   ```
+   SPECSTREAM_API_KEY=your_api_key
+   ```
+
 ### 3. Configure Data Sources
 
 Copy example config:
@@ -148,6 +166,9 @@ DATAFORSEO_BASE_URL=https://api.dataforseo.com
 
 # Exa AI Search
 EXA_API_KEY=your_api_key
+
+# SpecStream Web Search
+SPECSTREAM_API_KEY=your_api_key
 
 # Cache settings
 CACHE_ENABLED=true
@@ -253,6 +274,36 @@ research = exa.research_topic(
     topic="podcast advertising trends",
     include_news=True,
     include_research=True,
+)
+```
+
+#### Fetch SpecStream Web Search Data
+```python
+from data_sources.modules.specstream_search import SpecStreamSearch
+
+specstream = SpecStreamSearch()
+
+# Web search with snippets ("fast" speed by default)
+results = specstream.search(
+    query="best podcast hosting platforms for beginners",
+    num_results=10,
+)
+
+# Find competitor content on a topic
+competitor_content = specstream.find_competitor_content(
+    topic="podcast monetization",
+    competitor_domains=["competitor1.com", "competitor2.com"],
+)
+
+# Read full pages as markdown
+pages = specstream.extract(
+    urls=["https://example.com/blog/podcast-guide"],
+)
+
+# Topic research (general + news)
+research = specstream.research_topic(
+    topic="podcast advertising trends",
+    include_news=True,
 )
 ```
 
@@ -365,6 +416,10 @@ The Performance Agent uses this data to:
 - **Pricing**: Pay-per-request after free tier
 - **Tip**: Use caching and batch research sessions to stay within limits
 
+### SpecStream Web Search
+- **Pricing**: $1 per 1,000 fast searches, $0.80 per 1,000 extracted pages
+- **Tip**: `content_mode="text"` runs an extract call on every search result, so use it only when you need full page text
+
 ## Security
 
 **IMPORTANT**: Never commit credentials to git!
@@ -421,6 +476,7 @@ For issues with:
 - **Search Console API**: [Search Console API docs](https://developers.google.com/webmaster-tools/search-console-api-original)
 - **DataForSEO**: [DataForSEO docs](https://docs.dataforseo.com/)
 - **Exa AI Search**: [Exa docs](https://exa.ai/docs)
+- **SpecStream Web Search**: [SpecStream docs](https://specstream.ai/docs)
 
 ---
 
