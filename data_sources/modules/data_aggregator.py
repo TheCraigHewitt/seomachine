@@ -14,12 +14,14 @@ try:
     from .google_search_console import GoogleSearchConsole
     from .dataforseo import DataForSEO
     from .exa_search import ExaSearch
+    from .specstream_search import SpecStreamSearch
 except ImportError:
     # Fallback for direct execution
     from google_analytics import GoogleAnalytics
     from google_search_console import GoogleSearchConsole
     from dataforseo import DataForSEO
     from exa_search import ExaSearch
+    from specstream_search import SpecStreamSearch
 
 
 class DataAggregator:
@@ -56,6 +58,14 @@ class DataAggregator:
                 self.exa = ExaSearch()
             except Exception as e:
                 print(f"Warning: Exa Search not configured: {e}")
+
+        # SpecStream is optional: only enabled when SPECSTREAM_API_KEY is set
+        self.specstream = None
+        if os.getenv("SPECSTREAM_API_KEY"):
+            try:
+                self.specstream = SpecStreamSearch()
+            except Exception as e:
+                print(f"Warning: SpecStream Search not configured: {e}")
 
     def get_comprehensive_page_performance(
         self,
