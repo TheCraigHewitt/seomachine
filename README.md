@@ -573,6 +573,12 @@ Six Python modules for landing page conversion optimization:
 - `section_writer.py` - Section-level content guidance
 - `social_research_aggregator.py` - Social media research aggregation
 
+Try the bundled keyword opportunity scoring example with sample data.
+
+Run it now, within your browser:
+
+[![Run now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/TheCraigHewitt/seomachine?entrypoint=data_sources/modules/opportunity_scorer.py)
+
 ### Python Research Scripts
 
 Run from repo root:
