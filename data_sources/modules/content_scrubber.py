@@ -63,6 +63,15 @@ class ContentScrubber:
         (r"[Ww]ithout further ado,? ?", ""),
     ]
 
+    # Frontmatter, fenced code blocks and inline code: never rewritten beyond
+    # removing invisible characters, since punctuation and spacing are meaningful there.
+    PROTECTED_PATTERN = re.compile(
+        r'(\A---\n.*?\n---[ \t]*(?:\n|\Z)'
+        r'|^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\2[ \t]*$'
+        r'|`[^`\n]+`)',
+        re.DOTALL | re.MULTILINE,
+    )
+
     # Overused AI filler adverbs
     AI_FILLER_ADVERBS = [
         'moreover', 'furthermore', 'additionally', 'consequently',
@@ -92,6 +101,7 @@ class ContentScrubber:
             'unicode_removed': 0,
             'emdashes_replaced': 0,
             'format_control_removed': 0,
+            'ai_phrases_replaced': 0,
         }
 
         # Step 1: Remove specific watermark characters
@@ -100,16 +110,31 @@ class ContentScrubber:
         # Step 2: Remove all Unicode format-control characters (Category Cf)
         content = self._remove_format_control_chars(content)
 
-        # Step 3: Replace em-dashes with contextually appropriate punctuation
-        content = self._replace_emdashes(content)
-
-        # Step 4: Replace AI-telltale phrases
-        content = self._replace_ai_phrases(content)
-
-        # Step 5: Clean up any double spaces created by removals
-        content = self._clean_whitespace(content)
+        # Steps 3-5 rewrite prose only
+        content = self._transform_prose(content, self._scrub_prose)
 
         return content, self.stats
+
+    def _scrub_prose(self, text: str) -> str:
+        # Step 3: Replace em-dashes with contextually appropriate punctuation
+        text = self._replace_emdashes(text)
+
+        # Step 4: Replace AI-telltale phrases
+        text = self._replace_ai_phrases(text)
+
+        # Step 5: Clean up any double spaces created by removals
+        return self._clean_whitespace(text)
+
+    def _transform_prose(self, content: str, transform) -> str:
+        """Apply transform to the prose between protected segments, leaving those segments untouched."""
+        parts = []
+        last = 0
+        for match in self.PROTECTED_PATTERN.finditer(content):
+            parts.append(transform(content[last:match.start()]))
+            parts.append(match.group(0))
+            last = match.end()
+        parts.append(transform(content[last:]))
+        return ''.join(parts)
 
     def _remove_watermark_chars(self, content: str) -> str:
         """Remove specific invisible Unicode watermark characters."""
@@ -238,13 +263,15 @@ class ContentScrubber:
     def _clean_whitespace(self, content: str) -> str:
         """Clean up multiple spaces and normalize whitespace."""
         # Replace multiple spaces with single space (but not in specific contexts)
-        content = re.sub(r'(?<!\.)  +', ' ', content)  # Multiple spaces to single, but not after period
-        
-        # Remove spaces that appear between filename and extension (e.g., "file. png" -> "file.png")
-        content = re.sub(r'(\w)\s+\.\s*(\w+)', r'\1.\2', content)
-        
-        # Remove space before punctuation
-        content = re.sub(r'\s+([,;:!?])', r'\1', content)
+        # Only between words: leading indentation (nested lists) and trailing hard breaks stay intact
+        content = re.sub(r'(?<=[^\s.])[ \t]{2,}(?=\S)', ' ', content)  # Multiple spaces to single, but not after period
+
+        # Remove spaces around a dot between filename and extension (e.g., "file . png" -> "file.png");
+        # requires space on both sides so "use .d.ts" and ".env" are left alone
+        content = re.sub(r'(\w)[ \t]+\.[ \t]+(\w+)', r'\1.\2', content)
+
+        # Remove space before punctuation, on the same line only
+        content = re.sub(r'[ \t]+([,;:!?])', r'\1', content)
         
         # Only add space after sentence-ending punctuation (.!?) when followed by capital letter
         # AND only if preceded by a word character (ensures it's end of sentence, not a domain/file)
