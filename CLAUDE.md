@@ -12,7 +12,7 @@ SEO Machine is an open-source Claude Code workspace for creating SEO-optimized b
 pip install -r data_sources/requirements.txt
 ```
 
-API credentials are configured in `data_sources/config/.env` (GA4, GSC, DataForSEO, WordPress, and optionally Exa). GA4 service account credentials go in `credentials/ga4-credentials.json`.
+API credentials are configured in `data_sources/config/.env` (GA4, GSC, DataForSEO, WordPress, and optionally Exa and Context.dev). GA4 service account credentials go in `credentials/ga4-credentials.json`.
 
 ## Commands
 
@@ -61,6 +61,7 @@ Located in `data_sources/modules/`. The Content Analyzer chains:
 - `google_search_console.py` - Rankings and impressions
 - `dataforseo.py` - SERP positions, keyword metrics
 - `exa_search.py` - Optional semantic search and content discovery; only enabled when `EXA_API_KEY` is set (`exa-py` is not in requirements.txt)
+- `contextdev_search.py` - Optional competitor coverage by page language, domains and publication dates. Requires `CONTEXT_DEV_API_KEY` and explicit approval for each search. Never run as an automatic fallback.
 - `data_aggregator.py` - Combines all sources into unified analytics
 - `wordpress_publisher.py` - Publishes to WordPress with Yoast SEO and/or RankMath metadata
 
