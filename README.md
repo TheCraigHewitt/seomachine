@@ -616,6 +616,8 @@ See `wordpress/README.md` for detailed setup instructions.
 
 See `data_sources/README.md` for analytics setup instructions.
 
+For example, to compare German-language articles on podcast hosting across two publishers in one quarter, see [optional Context.dev competitor research](data_sources/README.md#compare-competitor-coverage-by-language). It runs only when requested, not during analytics collection.
+
 ## Directory Structure
 
 ```

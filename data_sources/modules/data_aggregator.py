@@ -14,12 +14,14 @@ try:
     from .google_search_console import GoogleSearchConsole
     from .dataforseo import DataForSEO
     from .exa_search import ExaSearch
+    from .contextdev_search import ContextDevSearch
 except ImportError:
     # Fallback for direct execution
     from google_analytics import GoogleAnalytics
     from google_search_console import GoogleSearchConsole
     from dataforseo import DataForSEO
     from exa_search import ExaSearch
+    from contextdev_search import ContextDevSearch
 
 
 class DataAggregator:
@@ -56,6 +58,14 @@ class DataAggregator:
                 self.exa = ExaSearch()
             except Exception as e:
                 print(f"Warning: Exa Search not configured: {e}")
+
+        self.contextdev = None
+        key = os.getenv("CONTEXT_DEV_API_KEY", "").strip()
+        if key:
+            try:
+                self.contextdev = ContextDevSearch(key)
+            except ValueError:
+                print("Warning: Invalid CONTEXT_DEV_API_KEY")
 
     def get_comprehensive_page_performance(
         self,
